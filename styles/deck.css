@@ -1,0 +1,491 @@
+/* =========================================================================
+   Namamasko Po! — Symmetrical Fanned 5-Card Hand & Thumb-Zone Bank Dock
+   Active card lifts cleanly upright (0 deg); other 4 fan symmetrically behind.
+   ========================================================================= */
+
+.deck-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Stage that holds all 5 stacked/fanned playing cards */
+.deck-stage {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  height: 434px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Individual playing card */
+.bank-card {
+  --card-accent: #007dfe;
+  --card-accent-soft: #ebf4ff;
+
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: min(66vw, 256px);
+  height: 376px;
+  margin-left: calc(min(66vw, 256px) / -2);
+  padding: 0.68rem 0.78rem 0.82rem;
+  border-radius: var(--radius-card);
+  background: var(--card-white);
+  color: var(--ink-dark);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-back-card);
+  transform-origin: 50% 115%;
+  transition:
+    transform 460ms var(--ease-out-expo),
+    box-shadow 360ms ease,
+    filter 320ms ease,
+    opacity 320ms ease;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  overflow: hidden;
+}
+
+/* Subtle top color rim belonging to each bank card */
+.bank-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--card-accent);
+}
+
+/* Slot positions — symmetrical 5-card fan (2 left, 1 upright center, 2 right) */
+.bank-card[data-slot='0'] {
+  z-index: 30;
+  transform: translate3d(0, -4px, 0) rotate(0deg) scale(1);
+  box-shadow: var(--shadow-active-card);
+  filter: brightness(1);
+  cursor: default;
+}
+
+.bank-card[data-slot='-1'] {
+  z-index: 20;
+  transform: translate3d(-8px, 8px, 0) rotate(-4.5deg) scale(0.94);
+  filter: brightness(0.94);
+  cursor: pointer;
+}
+
+.bank-card[data-slot='1'] {
+  z-index: 20;
+  transform: translate3d(8px, 8px, 0) rotate(4.5deg) scale(0.94);
+  filter: brightness(0.94);
+  cursor: pointer;
+}
+
+.bank-card[data-slot='-2'] {
+  z-index: 10;
+  transform: translate3d(-15px, 20px, 0) rotate(-8.6deg) scale(0.88);
+  filter: brightness(0.86);
+  cursor: pointer;
+}
+
+.bank-card[data-slot='2'] {
+  z-index: 10;
+  transform: translate3d(15px, 20px, 0) rotate(8.6deg) scale(0.88);
+  filter: brightness(0.86);
+  cursor: pointer;
+}
+
+.bank-card:not([data-slot='0']):hover {
+  filter: brightness(0.98);
+}
+
+/* Hide interactive focus inside background fanned cards */
+.bank-card:not([data-slot='0']) .bank-card__body {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.bank-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  transition: opacity 280ms ease;
+}
+
+/* Playing-card corner index row (peeks out on fanned inactive cards) */
+.bank-card__corners {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.12rem;
+  margin-bottom: 0.36rem;
+}
+
+.bank-card__corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-dark);
+  line-height: 1;
+}
+
+.bank-card__corner--right {
+  flex-direction: row-reverse;
+}
+
+.bank-card__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  flex-shrink: 0;
+}
+
+/* Bank Header inside card */
+.bank-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bank-card__name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.bank-card__title {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-dark);
+  line-height: 1.1;
+}
+
+.bank-card__type {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: var(--card-accent-soft);
+  color: var(--card-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bank-card__star {
+  width: 18px;
+  height: 18px;
+  color: var(--card-accent);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+/* High-contrast flat white QR scan frame (zero nested shadow) */
+.bank-card__qr-btn {
+  position: relative;
+  width: 100%;
+  max-width: 196px;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0.56rem;
+  border-radius: var(--radius-qr);
+  background: var(--qr-white);
+  border: 1.5px solid #e5e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 180ms ease, transform 180ms var(--ease-out-expo);
+}
+
+.bank-card__qr-btn:hover {
+  border-color: var(--card-accent);
+}
+
+.bank-card__qr-btn:active {
+  transform: scale(0.98);
+}
+
+.bank-card__qr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.bank-card__zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(20, 25, 38, 0.82);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bank-card__zoom-hint svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Masked verification strip (last 3 digits only) */
+.bank-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.34rem 0.58rem;
+  border-radius: 10px;
+  background: #f4f5f9;
+  font-size: 0.8rem;
+}
+
+.bank-card__holder {
+  font-weight: 600;
+  color: #2f374b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bank-card__masked {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dark);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Card Action Row */
+.bank-card__actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.card-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out-expo), filter 160ms ease, background-color 160ms ease;
+}
+
+.card-btn:active {
+  transform: scale(0.96);
+}
+
+.card-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.card-btn--primary {
+  background: var(--card-accent);
+  color: #ffffff;
+}
+
+.card-btn--primary:hover {
+  filter: brightness(0.94);
+}
+
+.card-btn--secondary {
+  background: var(--card-accent-soft);
+  color: var(--ink-dark);
+  border: 1px solid rgba(20, 25, 38, 0.1);
+}
+
+.card-btn--secondary:hover {
+  background: #e5e9f2;
+}
+
+.card-btn.is-copied {
+  background: var(--pine);
+  color: #ffffff;
+  border-color: var(--pine);
+}
+
+/* Thumb-Zone Bank Selector Dock (zero scrolling, wrapping pills) */
+.bank-dock {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0 var(--space-1);
+}
+
+.bank-pill {
+  --pill-accent: #007dfe;
+
+  min-height: 44px;
+  padding: 0.5rem 0.92rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-pill);
+  border: 1px solid var(--border-night);
+  color: var(--ink-light);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    transform 180ms var(--ease-out-expo),
+    box-shadow 200ms ease;
+}
+
+.bank-pill:hover {
+  background: var(--surface-pill-hover);
+}
+
+.bank-pill:active {
+  transform: scale(0.95);
+}
+
+.bank-pill__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pill-accent);
+  flex-shrink: 0;
+}
+
+.bank-pill.is-active {
+  background: var(--card-white);
+  color: var(--ink-dark);
+  border-color: var(--gold-bright);
+  box-shadow: 0 8px 20px rgba(4, 8, 22, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Subtle interaction hint under pills */
+.deck-hint {
+  margin: -0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+/* Compact Phones (320px - 360px) */
+@media (max-width: 360px) {
+  .deck-stage {
+    height: 406px;
+  }
+
+  .bank-card {
+    width: 224px;
+    height: 356px;
+    margin-left: -112px;
+    padding: 0.58rem 0.64rem 0.72rem;
+  }
+
+  .bank-card[data-slot='-1'] {
+    transform: translate3d(-6px, 8px, 0) rotate(-3.6deg) scale(0.94);
+  }
+
+  .bank-card[data-slot='1'] {
+    transform: translate3d(6px, 8px, 0) rotate(3.6deg) scale(0.94);
+  }
+
+  .bank-card[data-slot='-2'] {
+    transform: translate3d(-12px, 18px, 0) rotate(-7.2deg) scale(0.88);
+  }
+
+  .bank-card[data-slot='2'] {
+    transform: translate3d(12px, 18px, 0) rotate(7.2deg) scale(0.88);
+  }
+
+  .bank-card__qr-btn {
+    max-width: 176px;
+    padding: 0.44rem;
+  }
+
+  .bank-pill {
+    padding: 0.45rem 0.72rem;
+    font-size: 0.82rem;
+  }
+
+  .card-btn {
+    font-size: 0.78rem;
+    padding: 0.45rem 0.48rem;
+  }
+}
+
+/* Tablet & Desktop: widen the playing-card fan gracefully */
+@media (min-width: 600px) {
+  .deck-stage {
+    height: 486px;
+    max-width: 640px;
+  }
+
+  .bank-card {
+    width: 296px;
+    height: 408px;
+    margin-left: -148px;
+    padding: 0.78rem 0.92rem 0.92rem;
+  }
+
+  .bank-card[data-slot='-1'] {
+    transform: translate3d(-26px, 10px, 0) rotate(-7.2deg) scale(0.94);
+  }
+
+  .bank-card[data-slot='1'] {
+    transform: translate3d(26px, 10px, 0) rotate(7.2deg) scale(0.94);
+  }
+
+  .bank-card[data-slot='-2'] {
+    transform: translate3d(-52px, 26px, 0) rotate(-14.5deg) scale(0.88);
+  }
+
+  .bank-card[data-slot='2'] {
+    transform: translate3d(52px, 26px, 0) rotate(14.5deg) scale(0.88);
+  }
+
+  .bank-card__qr-btn {
+    max-width: 218px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-card {
+    transition-duration: 140ms !important;
+  }
+}
