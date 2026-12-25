@@ -57,6 +57,7 @@ export function createFestiveAudio() {
   let wasPlayingBeforeHide = false;
 
   const BEAT_SECONDS = 0.44; // Cozy ~136 BPM waltz feel
+  const MASTER_GAIN = 0.95;
 
   function ensureContext() {
     if (ctx) return ctx;
@@ -65,16 +66,24 @@ export function createFestiveAudio() {
 
     ctx = new AudioCtx();
 
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -8;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.005;
+    compressor.release.value = 0.15;
+    compressor.connect(ctx.destination);
+
     masterGain = ctx.createGain();
-    masterGain.gain.value = muted ? 0 : 0.9;
-    masterGain.connect(ctx.destination);
+    masterGain.gain.value = muted ? 0 : MASTER_GAIN;
+    masterGain.connect(compressor);
 
     musicGain = ctx.createGain();
-    musicGain.gain.value = 0.22;
+    musicGain.gain.value = 0.34;
     musicGain.connect(masterGain);
 
     sfxGain = ctx.createGain();
-    sfxGain.gain.value = 0.65;
+    sfxGain.gain.value = 0.98;
     sfxGain.connect(masterGain);
 
     // Reusable soft white-noise buffer for card-flick & sleigh-bell shimmer
@@ -291,7 +300,7 @@ export function createFestiveAudio() {
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
     if (ctx && masterGain) {
-      masterGain.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03);
+      masterGain.gain.setTargetAtTime(muted ? 0 : MASTER_GAIN, ctx.currentTime, 0.03);
     }
     if (muted) {
       stopMusic();
